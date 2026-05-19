@@ -6,6 +6,7 @@ C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\controller\AdminController.java
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\repository\UserRepository.java
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\service\CustomUserDetailsService.java
+C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\dto\DepositDto.java
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\exception\AccountNotFoundException.java
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\repository\TransactionRepository.java
 C:\Users\USER\Downloads\banking-system\banking-system\src\main\java\com\banking\service\TransferService.java

@@ -86,6 +86,33 @@ public class TransferService {
         return transactionRepository.save(transaction);
     }
 
+    /**
+     * Пополнение счёта (депозит).
+     */
+    @Transactional
+    public Transaction deposit(Long accountId, java.math.BigDecimal amount, User owner) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new AccountNotFoundException(accountId));
+
+        if (!account.getUser().getId().equals(owner.getId())) {
+            throw new BankingException("Нет прав для пополнения данного счёта");
+        }
+        if (!account.isActive()) {
+            throw new BankingException("Счёт заблокирован или закрыт");
+        }
+
+        account.setBalance(account.getBalance().add(amount));
+        accountRepository.save(account);
+
+        Transaction transaction = Transaction.builder()
+                .toAccount(account)
+                .amount(amount)
+                .type(Transaction.TransactionType.DEPOSIT)
+                .build();
+
+        return transactionRepository.save(transaction);
+    }
+
     public List<Transaction> getHistory(Long accountId) {
         return transactionRepository.findAllByAccountId(accountId);
     }

@@ -1,6 +1,7 @@
 package com.banking.controller;
 
 import com.banking.dto.TransferDto;
+import com.banking.dto.DepositDto;
 import com.banking.exception.BankingException;
 import com.banking.model.Account;
 import com.banking.model.Transaction;
@@ -38,6 +39,7 @@ public class TransferController {
         List<Account> accounts = accountService.getAccountsByUser(user);
 
         model.addAttribute("transferDto", new TransferDto());
+        model.addAttribute("depositDto", new DepositDto());
         model.addAttribute("accounts", accounts);
         return "transfer/form";
     }
@@ -53,6 +55,7 @@ public class TransferController {
         User user = userService.findByUsername(userDetails.getUsername());
 
         if (bindingResult.hasErrors()) {
+            model.addAttribute("depositDto", new DepositDto());
             model.addAttribute("accounts", accountService.getAccountsByUser(user));
             return "transfer/form";
         }
@@ -63,6 +66,36 @@ public class TransferController {
                     "Перевод на сумму " + dto.getAmount() + " выполнен успешно");
             return "redirect:/dashboard";
         } catch (BankingException e) {
+            model.addAttribute("depositDto", new DepositDto());
+            model.addAttribute("errorMessage", e.getMessage());
+            model.addAttribute("accounts", accountService.getAccountsByUser(user));
+            return "transfer/form";
+        }
+    }
+
+    @PostMapping("/deposit")
+    public String doDeposit(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @ModelAttribute("depositDto") DepositDto dto,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        User user = userService.findByUsername(userDetails.getUsername());
+
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("transferDto", new TransferDto());
+            model.addAttribute("accounts", accountService.getAccountsByUser(user));
+            return "transfer/form";
+        }
+
+        try {
+            transferService.deposit(dto.getAccountId(), dto.getAmount(), user);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Пополнение на сумму " + dto.getAmount() + " выполнено успешно");
+            return "redirect:/dashboard";
+        } catch (BankingException e) {
+            model.addAttribute("transferDto", new TransferDto());
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("accounts", accountService.getAccountsByUser(user));
             return "transfer/form";

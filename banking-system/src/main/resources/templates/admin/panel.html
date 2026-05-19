@@ -41,7 +41,9 @@
         <a th:href="@{/dashboard}">Мои счета</a>
         <a th:href="@{/transfer}">Перевод</a>
         <a th:href="@{/admin}">Админ</a>
-        <a th:href="@{/logout}">Выйти</a>
+        <form method="POST" th:action="@{/logout}" style="display:inline;">
+            <button type="submit" style="background:none; border:none; color:white; cursor:pointer; text-decoration:none; font-size:inherit;">Выйти</button>
+        </form>
     </div>
 </nav>
 <div class="container">

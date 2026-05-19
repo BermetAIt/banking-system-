@@ -47,7 +47,9 @@
         <a th:href="@{/dashboard}">Мои счета</a>
         <a th:href="@{/transfer}">Перевод</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
-        <a th:href="@{/logout}">Выйти (<span sec:authentication="name"></span>)</a>
+        <form method="POST" th:action="@{/logout}" style="display:inline;">
+            <button type="submit" style="background:none; border:none; color:white; cursor:pointer; text-decoration:none; font-size:inherit;">Выйти (<span sec:authentication="name"></span>)</button>
+        </form>
     </div>
 </nav>
 <div class="container">

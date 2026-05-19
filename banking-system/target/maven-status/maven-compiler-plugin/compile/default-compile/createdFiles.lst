@@ -6,6 +6,7 @@ com\banking\dto\RegistrationDto.class
 com\banking\exception\GlobalExceptionHandler.class
 com\banking\exception\AccountNotFoundException.class
 com\banking\repository\UserRepository.class
+com\banking\dto\DepositDto.class
 com\banking\model\Transaction$TransactionType.class
 com\banking\model\User$UserBuilder.class
 com\banking\service\UserService.class

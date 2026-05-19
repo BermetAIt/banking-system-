@@ -15,6 +15,17 @@
         .card { background: white; border-radius: 10px; padding: 2rem;
                 box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
         h1 { color: #1a3c5e; margin-bottom: 1.5rem; }
+        
+        .tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 1.5rem; }
+        .tab-btn { background: none; border: none; padding: 0.8rem 1rem; font-size: 1rem;
+                   cursor: pointer; color: #888; border-bottom: 3px solid transparent;
+                   transition: all 0.3s; }
+        .tab-btn.active { color: #1a3c5e; border-bottom-color: #1a3c5e; font-weight: 600; }
+        .tab-btn:hover { color: #1a3c5e; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
         .form-group { margin-bottom: 1.2rem; }
         label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem; }
         select, input { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ccc;
@@ -26,10 +37,12 @@
         .btn:hover { background: #24527a; }
         .btn-back { background: #6c757d; margin-right: 0.5rem; text-decoration: none;
                     display: inline-block; padding: 0.65rem 2rem; color: white; border-radius: 6px; }
+        .btn-back:hover { background: #5a6268; }
         .alert { padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
         .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .hint { font-size: 0.82rem; color: #888; margin-top: 0.25rem; }
         .sep { margin: 1rem 0; border: none; border-top: 1px solid #eee; }
+        .button-group { display:flex; gap:0.5rem; margin-top:1.5rem; }
     </style>
 </head>
 <body>
@@ -39,49 +52,107 @@
         <a th:href="@{/dashboard}">Мои счета</a>
         <a th:href="@{/transfer}">Перевод</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
-        <a th:href="@{/logout}">Выйти</a>
+        <form method="POST" th:action="@{/logout}" style="display:inline;">
+            <button type="submit" style="background:none; border:none; color:white; cursor:pointer; text-decoration:none; font-size:inherit;">Выйти</button>
+        </form>
     </div>
 </nav>
 <div class="container">
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <div class="card">
-        <h1>💸 Денежный перевод</h1>
-        <form th:action="@{/transfer}" th:object="${transferDto}" method="post">
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="showTab('transfer')">💸 Денежный перевод</button>
+            <button type="button" class="tab-btn" onclick="showTab('deposit')">💰 Пополнение счета</button>
+        </div>
 
-            <div class="form-group">
-                <label>Счёт-источник (ваш)</label>
-                <select th:field="*{fromAccountId}">
-                    <option value="">— Выберите счёт —</option>
-                    <option th:each="acc : ${accounts}"
-                            th:value="${acc.id}"
-                            th:text="${'Счёт #' + acc.id + ' | ' + acc.balance + ' ' + acc.currency + ' | ' + acc.status}">
-                    </option>
-                </select>
-                <div class="error" th:if="${#fields.hasErrors('fromAccountId')}" th:errors="*{fromAccountId}"></div>
-            </div>
+        <!-- TAB 1: Transfer -->
+        <div id="transfer" class="tab-content active">
+            <form th:action="@{/transfer}" th:object="${transferDto}" method="post">
+                <div class="form-group">
+                    <label>Счёт-источник (ваш)</label>
+                    <select th:field="*{fromAccountId}">
+                        <option value="">— Выберите счёт —</option>
+                        <option th:each="acc : ${accounts}"
+                                th:value="${acc.id}"
+                                th:text="${'Счёт #' + acc.id + ' | ' + acc.balance + ' ' + acc.currency + ' | ' + acc.status}">
+                        </option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('fromAccountId')}" th:errors="*{fromAccountId}"></div>
+                </div>
 
-            <hr class="sep"/>
+                <hr class="sep"/>
 
-            <div class="form-group">
-                <label>ID счёта-получателя</label>
-                <input type="number" th:field="*{toAccountId}" placeholder="Например: 5"/>
-                <div class="hint">Введите номер счёта получателя (может быть ваш другой счёт или чужой)</div>
-                <div class="error" th:if="${#fields.hasErrors('toAccountId')}" th:errors="*{toAccountId}"></div>
-            </div>
+                <div class="form-group">
+                    <label>ID счёта-получателя</label>
+                    <input type="number" th:field="*{toAccountId}" placeholder="Например: 5"/>
+                    <div class="hint">Введите номер счёта получателя (может быть ваш другой счёт или чужой)</div>
+                    <div class="error" th:if="${#fields.hasErrors('toAccountId')}" th:errors="*{toAccountId}"></div>
+                </div>
 
-            <div class="form-group">
-                <label>Сумма перевода</label>
-                <input type="number" th:field="*{amount}" step="0.01" min="0.01" placeholder="0.00"/>
-                <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
-            </div>
+                <div class="form-group">
+                    <label>Сумма перевода</label>
+                    <input type="number" th:field="*{amount}" step="0.01" min="0.01" placeholder="0.00"/>
+                    <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+                </div>
 
-            <div style="display:flex; gap:0.5rem; margin-top:1.5rem;">
-                <a th:href="@{/dashboard}" class="btn-back">Отмена</a>
-                <button type="submit" class="btn">Выполнить перевод</button>
-            </div>
-        </form>
+                <div class="button-group">
+                    <a th:href="@{/dashboard}" class="btn-back">Отмена</a>
+                    <button type="submit" class="btn">Выполнить перевод</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 2: Deposit -->
+        <div id="deposit" class="tab-content">
+            <form th:action="@{/transfer/deposit}" th:object="${depositDto}" method="post">
+                <div class="form-group">
+                    <label>Выберите счёт для пополнения</label>
+                    <select th:field="*{accountId}">
+                        <option value="">— Выберите счёт —</option>
+                        <option th:each="acc : ${accounts}"
+                                th:value="${acc.id}"
+                                th:text="${'Счёт #' + acc.id + ' | ' + acc.balance + ' ' + acc.currency + ' | ' + acc.status}">
+                        </option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('accountId')}" th:errors="*{accountId}"></div>
+                </div>
+
+                <hr class="sep"/>
+
+                <div class="form-group">
+                    <label>Сумма пополнения</label>
+                    <input type="number" th:field="*{amount}" step="0.01" min="0.01" placeholder="0.00"/>
+                    <div class="hint">Введите сумму для пополнения счёта</div>
+                    <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+                </div>
+
+                <div class="button-group">
+                    <a th:href="@{/dashboard}" class="btn-back">Отмена</a>
+                    <button type="submit" class="btn">Пополнить счёт</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
+
+<script>
+function showTab(tabName) {
+    // Hide all tabs
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    
+    // Add active class to clicked button
+    event.target.classList.add('active');
+}
+</script>
 </body>
 </html>
+

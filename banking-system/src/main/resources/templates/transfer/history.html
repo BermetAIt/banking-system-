@@ -39,7 +39,9 @@
         <a th:href="@{/dashboard}">Мои счета</a>
         <a th:href="@{/transfer}">Перевод</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
-        <a th:href="@{/logout}">Выйти</a>
+        <form method="POST" th:action="@{/logout}" style="display:inline;">
+            <button type="submit" style="background:none; border:none; color:white; cursor:pointer; text-decoration:none; font-size:inherit;">Выйти</button>
+        </form>
     </div>
 </nav>
 <div class="container">
@@ -97,10 +99,13 @@
                         <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId}">Входящий</span>
                     </td>
                     <td>
-                        <span th:if="${tx.fromAccount != null and tx.fromAccount.id == currentAccountId}"
+                        <span th:if="${tx.fromAccount != null and tx.fromAccount.id == currentAccountId and tx.toAccount != null}"
                               th:text="${'→ Счёт #' + tx.toAccount.id}"></span>
-                        <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId}"
+                        <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId and tx.fromAccount != null}"
                               th:text="${'← Счёт #' + tx.fromAccount.id}"></span>
+                        <span th:if="${tx.type == 'DEPOSIT' and tx.toAccount != null and tx.toAccount.id == currentAccountId}">
+                              Пополнение
+                        </span>
                     </td>
                 </tr>
             </tbody>
