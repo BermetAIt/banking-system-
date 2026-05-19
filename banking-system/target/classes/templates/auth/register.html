@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Регистрация — Banking System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; display: flex;
+               align-items: center; justify-content: center; min-height: 100vh; }
+        .card { background: white; border-radius: 10px; padding: 2.5rem 2rem;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h1 { color: #1a3c5e; text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; }
+        .brand { text-align: center; font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.3rem; font-weight: 600; font-size: 0.9rem; }
+        input { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+        input:focus { outline: none; border-color: #1a3c5e; }
+        .error { color: #c0392b; font-size: 0.82rem; margin-top: 0.25rem; }
+        .btn { width: 100%; padding: 0.7rem; background: #1a3c5e; color: white;
+               border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; margin-top: 0.5rem; }
+        .btn:hover { background: #24527a; }
+        .alert { padding: 0.7rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+        .link a { color: #1a3c5e; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="brand">🏦</div>
+    <h1>Регистрация</h1>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/register}" th:object="${registrationDto}" method="post">
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            <input type="text" th:field="*{username}" placeholder="Минимум 3 символа"/>
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" th:field="*{password}" placeholder="Минимум 6 символов"/>
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <div class="form-group">
+            <label>Подтверждение пароля</label>
+            <input type="password" th:field="*{confirmPassword}" placeholder="Повторите пароль"/>
+            <div class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+        </div>
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+    <div class="link">
+        Уже есть аккаунт? <a th:href="@{/login}">Войти</a>
+    </div>
+</div>
+</body>
+</html>

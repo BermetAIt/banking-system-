@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Мои счета — Banking System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
+        .navbar { background: #1a3c5e; color: white; padding: 0 2rem;
+                  display: flex; align-items: center; justify-content: space-between; height: 56px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 1.5rem; }
+        .navbar a:hover { text-decoration: underline; }
+        .brand { font-size: 1.2rem; font-weight: 700; }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 10px; padding: 1.5rem 2rem;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 1.5rem; }
+        h1 { color: #1a3c5e; margin-bottom: 0.5rem; }
+        .subtitle { color: #666; margin-bottom: 1.5rem; }
+        .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 1rem; }
+        .account-card { border: 1px solid #e0e0e0; border-radius: 10px; padding: 1.2rem; background: #fff; }
+        .account-card h3 { font-size: 1rem; color: #555; margin-bottom: 0.3rem; }
+        .balance { font-size: 1.7rem; font-weight: 700; color: #1a3c5e; margin: 0.3rem 0; }
+        .currency { font-size: 1rem; color: #888; }
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+        .badge-active  { background: #d4edda; color: #155724; }
+        .badge-blocked { background: #f8d7da; color: #721c24; }
+        .badge-closed  { background: #e2e3e5; color: #383d41; }
+        .actions { margin-top: 0.8rem; display: flex; gap: 0.5rem; }
+        .btn { display: inline-block; padding: 0.4rem 1rem; border-radius: 6px; border: none;
+               cursor: pointer; font-size: 0.88rem; text-decoration: none; }
+        .btn-primary { background: #1a3c5e; color: white; }
+        .btn-outline  { background: white; color: #1a3c5e; border: 1px solid #1a3c5e; }
+        .btn:hover { opacity: 0.85; }
+        .alert { padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-danger  { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .create-form { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+        select { padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem; }
+        .empty { color: #aaa; text-align: center; padding: 2rem; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <span class="brand">🏦 Banking System</span>
+    <div>
+        <a th:href="@{/dashboard}">Мои счета</a>
+        <a th:href="@{/transfer}">Перевод</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
+        <a th:href="@{/logout}">Выйти (<span sec:authentication="name"></span>)</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}"   class="alert alert-danger"  th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <h1>Мои счета</h1>
+        <p class="subtitle">Добро пожаловать, <strong th:text="${user.username}"></strong>!</p>
+
+        <div th:if="${#lists.isEmpty(accounts)}" class="empty">У вас пока нет счетов</div>
+
+        <div class="accounts-grid">
+            <div th:each="account : ${accounts}" class="account-card">
+                <h3>Счёт #<span th:text="${account.id}"></span></h3>
+                <div class="balance" th:text="${#numbers.formatDecimal(account.balance, 1, 2)}"></div>
+                <div class="currency" th:text="${account.currency}"></div>
+                <span th:class="'badge badge-' + ${account.status.name().toLowerCase()}"
+                      th:text="${account.status}"></span>
+                <div class="actions">
+                    <a th:href="@{/transfer/history/{id}(id=${account.id})}" class="btn btn-outline">История</a>
+                    <a th:href="@{/transfer}" class="btn btn-primary">Перевод</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:1rem;">Открыть новый счёт</h2>
+        <form th:action="@{/accounts/create}" method="post" class="create-form">
+            <label>Валюта:</label>
+            <select name="currency">
+                <option value="RUB">RUB — Рубль</option>
+                <option value="USD">USD — Доллар</option>
+                <option value="EUR">EUR — Евро</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Открыть счёт</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

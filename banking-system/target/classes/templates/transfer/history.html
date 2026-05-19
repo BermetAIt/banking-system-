@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>История транзакций — Banking System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
+        .navbar { background: #1a3c5e; color: white; padding: 0 2rem;
+                  display: flex; align-items: center; justify-content: space-between; height: 56px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 1.5rem; }
+        .brand { font-size: 1.2rem; font-weight: 700; }
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 10px; padding: 1.5rem 2rem;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h1 { color: #1a3c5e; margin-bottom: 0.3rem; }
+        .subtitle { color: #888; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        th { background: #f8f9fa; font-weight: 700; font-size: 0.85rem; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover td { background: #fafafa; }
+        .amount-debit  { color: #c0392b; font-weight: 700; }
+        .amount-credit { color: #27ae60; font-weight: 700; }
+        .type-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 10px; font-size: 0.78rem; background: #e8f0fe; color: #1a3c5e; }
+        .btn { display: inline-block; padding: 0.45rem 1rem; background: #1a3c5e; color: white;
+               border-radius: 6px; text-decoration: none; font-size: 0.88rem; }
+        .empty { text-align: center; padding: 3rem; color: #aaa; }
+        .summary { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .summary-item { flex: 1; min-width: 140px; background: #f8f9fa; border-radius: 8px; padding: 1rem; }
+        .summary-item .label { font-size: 0.82rem; color: #888; margin-bottom: 0.3rem; }
+        .summary-item .value { font-size: 1.3rem; font-weight: 700; color: #1a3c5e; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <span class="brand">🏦 Banking System</span>
+    <div>
+        <a th:href="@{/dashboard}">Мои счета</a>
+        <a th:href="@{/transfer}">Перевод</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
+        <a th:href="@{/logout}">Выйти</a>
+    </div>
+</nav>
+<div class="container">
+    <div class="card">
+        <h1>История транзакций</h1>
+        <p class="subtitle">
+            Счёт #<span th:text="${account.id}"></span> |
+            <span th:text="${account.currency}"></span> |
+            Баланс: <strong th:text="${#numbers.formatDecimal(account.balance, 1, 2)}"></strong>
+        </p>
+
+        <div class="summary">
+            <div class="summary-item">
+                <div class="label">Всего операций</div>
+                <div class="value" th:text="${#lists.size(transactions)}"></div>
+            </div>
+            <div class="summary-item">
+                <div class="label">Текущий баланс</div>
+                <div class="value" th:text="${#numbers.formatDecimal(account.balance, 1, 2) + ' ' + account.currency}"></div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(transactions)}" class="empty">
+            📭 История транзакций пуста
+        </div>
+
+        <table th:if="${!#lists.isEmpty(transactions)}">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Дата и время</th>
+                    <th>Тип</th>
+                    <th>Сумма</th>
+                    <th>Направление</th>
+                    <th>Контрагент</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="tx : ${transactions}">
+                    <td th:text="${tx.id}"></td>
+                    <td th:text="${#temporals.format(tx.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td><span class="type-badge" th:text="${tx.type}"></span></td>
+                    <td>
+                        <span th:if="${tx.fromAccount != null and tx.fromAccount.id == currentAccountId}"
+                              class="amount-debit"
+                              th:text="${'− ' + #numbers.formatDecimal(tx.amount, 1, 2)}">
+                        </span>
+                        <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId}"
+                              class="amount-credit"
+                              th:text="${'+ ' + #numbers.formatDecimal(tx.amount, 1, 2)}">
+                        </span>
+                    </td>
+                    <td>
+                        <span th:if="${tx.fromAccount != null and tx.fromAccount.id == currentAccountId}">Исходящий</span>
+                        <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId}">Входящий</span>
+                    </td>
+                    <td>
+                        <span th:if="${tx.fromAccount != null and tx.fromAccount.id == currentAccountId}"
+                              th:text="${'→ Счёт #' + tx.toAccount.id}"></span>
+                        <span th:if="${tx.toAccount != null and tx.toAccount.id == currentAccountId}"
+                              th:text="${'← Счёт #' + tx.fromAccount.id}"></span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top:1.5rem;">
+            <a th:href="@{/dashboard}" class="btn">← Назад к счетам</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

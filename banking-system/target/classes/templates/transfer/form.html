@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Перевод — Banking System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; }
+        .navbar { background: #1a3c5e; color: white; padding: 0 2rem;
+                  display: flex; align-items: center; justify-content: space-between; height: 56px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 1.5rem; }
+        .brand { font-size: 1.2rem; font-weight: 700; }
+        .container { max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 10px; padding: 2rem;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        h1 { color: #1a3c5e; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem; }
+        select, input { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ccc;
+                        border-radius: 6px; font-size: 0.95rem; }
+        select:focus, input:focus { outline: none; border-color: #1a3c5e; }
+        .error { color: #c0392b; font-size: 0.82rem; margin-top: 0.25rem; }
+        .btn { padding: 0.65rem 2rem; background: #1a3c5e; color: white; border: none;
+               border-radius: 6px; font-size: 1rem; cursor: pointer; }
+        .btn:hover { background: #24527a; }
+        .btn-back { background: #6c757d; margin-right: 0.5rem; text-decoration: none;
+                    display: inline-block; padding: 0.65rem 2rem; color: white; border-radius: 6px; }
+        .alert { padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .hint { font-size: 0.82rem; color: #888; margin-top: 0.25rem; }
+        .sep { margin: 1rem 0; border: none; border-top: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <span class="brand">🏦 Banking System</span>
+    <div>
+        <a th:href="@{/dashboard}">Мои счета</a>
+        <a th:href="@{/transfer}">Перевод</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Админ</a>
+        <a th:href="@{/logout}">Выйти</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <h1>💸 Денежный перевод</h1>
+        <form th:action="@{/transfer}" th:object="${transferDto}" method="post">
+
+            <div class="form-group">
+                <label>Счёт-источник (ваш)</label>
+                <select th:field="*{fromAccountId}">
+                    <option value="">— Выберите счёт —</option>
+                    <option th:each="acc : ${accounts}"
+                            th:value="${acc.id}"
+                            th:text="${'Счёт #' + acc.id + ' | ' + acc.balance + ' ' + acc.currency + ' | ' + acc.status}">
+                    </option>
+                </select>
+                <div class="error" th:if="${#fields.hasErrors('fromAccountId')}" th:errors="*{fromAccountId}"></div>
+            </div>
+
+            <hr class="sep"/>
+
+            <div class="form-group">
+                <label>ID счёта-получателя</label>
+                <input type="number" th:field="*{toAccountId}" placeholder="Например: 5"/>
+                <div class="hint">Введите номер счёта получателя (может быть ваш другой счёт или чужой)</div>
+                <div class="error" th:if="${#fields.hasErrors('toAccountId')}" th:errors="*{toAccountId}"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Сумма перевода</label>
+                <input type="number" th:field="*{amount}" step="0.01" min="0.01" placeholder="0.00"/>
+                <div class="error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; margin-top:1.5rem;">
+                <a th:href="@{/dashboard}" class="btn-back">Отмена</a>
+                <button type="submit" class="btn">Выполнить перевод</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
